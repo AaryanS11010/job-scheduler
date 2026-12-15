@@ -1,0 +1,116 @@
+worker Aaryans-MacBook-Pro.local-50696 started
+worker Aaryans-MacBook-Pro.local-50697 started
+running job 1 attempt 1
+running job 2 attempt 1
+job 2 done
+running job 4 attempt 1
+job 4 done
+requeued job 1 -> queued
+running job 1 attempt 2
+job 1 done
+running job 7 attempt 1
+job 7 done
+running job 9 attempt 1
+job 9 done
+submitted 10 jobs
+KILLING worker A mid-job
+stats: {'queued': 7, 'running': 3, 'done': 0, 'failed': 0}
+stats: {'queued': 5, 'running': 3, 'done': 2, 'failed': 0}
+stats: {'queued': 5, 'running': 3, 'done': 2, 'failed': 0}
+stats: {'queued': 4, 'running': 2, 'done': 4, 'failed': 0}
+stats: {'queued': 2, 'running': 2, 'done': 6, 'failed': 0}
+stats: {'queued': 0, 'running': 2, 'done': 8, 'failed': 0}
+stats: {'queued': 0, 'running': 2, 'done': 8, 'failed': 0}
+stats: {'queued': 0, 'running': 0, 'done': 10, 'failed': 0}
+
+jobs done: 10 of 10
+jobs that needed a retry after the crash: 1
+PASS
+worker Aaryans-MacBook-Pro.local-51883 started
+worker Aaryans-MacBook-Pro.local-51882 started
+running job 1 attempt 1
+running job 2 attempt 1
+job 2 done
+running job 3 attempt 1
+job 3 done
+requeued job 1 -> queued
+running job 1 attempt 2
+job 1 done
+running job 4 attempt 1
+job 4 done
+running job 5 attempt 1
+job 5 done
+running job 6 attempt 1
+job 6 done
+running job 7 attempt 1
+job 7 done
+running job 8 attempt 1
+job 8 done
+running job 9 attempt 1
+job 9 done
+running job 10 attempt 1
+job 10 done
+submitted 10 jobs
+KILLING worker A mid-job
+stats: {'queued': 8, 'running': 2, 'done': 0, 'failed': 0}
+stats: {'queued': 7, 'running': 2, 'done': 1, 'failed': 0}
+stats: {'queued': 7, 'running': 2, 'done': 1, 'failed': 0}
+stats: {'queued': 7, 'running': 1, 'done': 2, 'failed': 0}
+stats: {'queued': 6, 'running': 1, 'done': 3, 'failed': 0}
+stats: {'queued': 5, 'running': 1, 'done': 4, 'failed': 0}
+stats: {'queued': 5, 'running': 1, 'done': 4, 'failed': 0}
+stats: {'queued': 4, 'running': 1, 'done': 5, 'failed': 0}
+stats: {'queued': 3, 'running': 1, 'done': 6, 'failed': 0}
+stats: {'queued': 2, 'running': 1, 'done': 7, 'failed': 0}
+stats: {'queued': 2, 'running': 1, 'done': 7, 'failed': 0}
+stats: {'queued': 1, 'running': 1, 'done': 8, 'failed': 0}
+stats: {'queued': 0, 'running': 1, 'done': 9, 'failed': 0}
+stats: {'queued': 0, 'running': 0, 'done': 10, 'failed': 0}
+
+jobs done: 10 of 10
+jobs that needed a retry after the crash: 1
+PASS
+worker Aaryans-MacBook-Pro.local-54606 started
+worker Aaryans-MacBook-Pro.local-54605 started
+running job 1 attempt 1
+running job 2 attempt 1
+submitted 10 jobs
+KILLING worker A mid-job
+stats: {'queued': 8, 'running': 2, 'done': 0, 'failed': 0}
+job 2 done
+running job 3 attempt 1
+stats: {'queued': 7, 'running': 2, 'done': 1, 'failed': 0}
+stats: {'queued': 7, 'running': 2, 'done': 1, 'failed': 0}
+job 3 done
+requeued job 1 -> queued
+running job 1 attempt 2
+stats: {'queued': 7, 'running': 1, 'done': 2, 'failed': 0}
+job 1 done
+running job 4 attempt 1
+stats: {'queued': 6, 'running': 1, 'done': 3, 'failed': 0}
+job 4 done
+running job 5 attempt 1
+stats: {'queued': 5, 'running': 1, 'done': 4, 'failed': 0}
+stats: {'queued': 5, 'running': 1, 'done': 4, 'failed': 0}
+job 5 done
+running job 6 attempt 1
+stats: {'queued': 4, 'running': 1, 'done': 5, 'failed': 0}
+job 6 done
+running job 7 attempt 1
+stats: {'queued': 3, 'running': 1, 'done': 6, 'failed': 0}
+job 7 done
+running job 8 attempt 1
+stats: {'queued': 2, 'running': 1, 'done': 7, 'failed': 0}
+stats: {'queued': 2, 'running': 1, 'done': 7, 'failed': 0}
+job 8 done
+running job 9 attempt 1
+stats: {'queued': 1, 'running': 1, 'done': 8, 'failed': 0}
+job 9 done
+running job 10 attempt 1
+stats: {'queued': 0, 'running': 1, 'done': 9, 'failed': 0}
+job 10 done
+stats: {'queued': 0, 'running': 0, 'done': 10, 'failed': 0}
+
+jobs done: 10 of 10
+jobs that needed a retry after the crash: 1
+PASS
