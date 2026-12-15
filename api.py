@@ -29,6 +29,8 @@ def submit_job(req: JobRequest):
         row = conn.execute(
             "INSERT INTO jobs (command, max_attempts) VALUES (%s, %s) RETURNING id",
             (req.command, req.max_attempts),).fetchone()
+    if row is None:
+        raise HTTPException(status_code=500, detail="failed to create job")
     return {"id": row["id"], "status":"queued"}
 
 
