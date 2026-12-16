@@ -2,13 +2,6 @@
 
 A small job scheduler that survives worker crashes. You submit a command through a REST API, it is stored in PostgreSQL, and workers claim and run jobs. If a worker dies mid-job, another worker picks the job up and runs it again.
 
-```
-You / web page ──► API (FastAPI) ──► Postgres (the list of jobs)
-                                         ▲
-                       Worker 1 ─────────┤   takes a job, runs it,
-                       Worker 2 ─────────┘   says "still alive" every 2 seconds
-```
-
 **Stack:** Python, FastAPI, PostgreSQL
 
 ## Run it
