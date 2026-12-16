@@ -1,0 +1,57 @@
+x-app-env: &app_env
+  DATABASE_URL: postgresql://postgres:${DB_PASSWORD}@db:5432/scheduler
+  API_KEY: ${API_KEY}
+  ALLOWED_COMMAND_PREFIXES: "python jobs/"
+
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: scheduler
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d scheduler"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build: .
+    restart: unless-stopped
+    command: uvicorn api:app --host 0.0.0.0 --port 8000
+    environment:
+      <<: *app_env
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  worker:
+    build: .
+    restart: unless-stopped
+    command: python worker.py
+    environment:
+      <<: *app_env
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # Sends queue metrics to AWS CloudWatch. Only starts with: --profile aws
+  metrics:
+    build: .
+    restart: unless-stopped
+    command: python report_metrics.py
+    profiles: ["aws"]
+    environment:
+      <<: *app_env
+      AWS_DEFAULT_REGION: ${AWS_REGION:-us-east-2}
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:

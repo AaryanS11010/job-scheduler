@@ -20,8 +20,10 @@
   <h1>Job Scheduler</h1>
 
   <form id="submit-form">
-    <input type="text" id="command" placeholder='python -c "print(123)"'>
+    <input type="text" id="command" placeholder='python jobs/sleep_job.py 5'>
+    <input type="password" id="apikey" placeholder="API key (if set)" style="width:160px">
     <button type="submit">Submit job</button>
+    <span id="error" style="color:#c62828; margin-left:1rem"></span>
   </form>
 
   <p id="counts"></p>
@@ -63,12 +65,22 @@
       e.preventDefault();
       const input = document.getElementById("command");
       if (!input.value.trim()) return;
-      await fetch("/jobs", {
+      const response = await fetch("/jobs", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "X-API-Key": document.getElementById("apikey").value,
+        },
         body: JSON.stringify({ command: input.value }),
       });
-      input.value = "";
+      const errorBox = document.getElementById("error");
+      if (response.ok) {
+        errorBox.textContent = "";
+        input.value = "";
+      } else {
+        const body = await response.json();
+        errorBox.textContent = body.detail || "request failed";
+      }
       refresh();
     });
 

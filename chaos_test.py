@@ -1,7 +1,5 @@
-"""Crash test for worker failure recovery.
-
-Start 2 workers, submit NUM_JOBS jobs, hard-kill one worker mid-job,
-check every job still finishes and at least one needed a retry.
+"""Crash test: start 2 workers, submit jobs, hard-kill one worker mid-job,
+and check that every job still finishes.
 
 Run the API first (uvicorn api:app), then: python chaos_test.py
 """
@@ -16,18 +14,22 @@ import requests
 import db
 
 API = os.environ.get("API_URL", "http://localhost:8000")
+API_KEY = os.environ.get("API_KEY", "")
+HEADERS = {"X-API-Key": API_KEY}
 NUM_JOBS = 10
 JOB_SECONDS = 4
 
+# Short timeouts so the test finishes quickly.
 env = dict(os.environ, HEARTBEAT_TIMEOUT="6", HEARTBEAT_INTERVAL="1")
 
 
 def start_worker():
     kwargs = {}
     if os.name == "posix":
+        # Put the worker in its own process group so we can kill it and
+        # its running job together, like a real machine crash.
         kwargs["start_new_session"] = True
     return subprocess.Popen([sys.executable, "worker.py"], env=env, **kwargs)
-
 
 
 def kill_hard(proc):
@@ -39,6 +41,7 @@ def kill_hard(proc):
 
 
 def main():
+    # Start from an empty table.
     with db.get_conn() as conn:
         conn.execute("TRUNCATE jobs RESTART IDENTITY")
 
@@ -46,15 +49,19 @@ def main():
     worker_b = start_worker()
     time.sleep(1)
 
-    command = 'python -c "import time; time.sleep(' + str(JOB_SECONDS) + ')"'
+    # JOB_COMMAND lets you use an allowed command when the API restricts commands.
+    default_command = 'python -c "import time; time.sleep(' + str(JOB_SECONDS) + ')"'
+    command = os.environ.get("JOB_COMMAND", default_command)
     for i in range(NUM_JOBS):
-        requests.post(API + "/jobs", json={"command": command})
+        response = requests.post(API + "/jobs", json={"command": command}, headers=HEADERS)
+        response.raise_for_status()
     print("submitted", NUM_JOBS, "jobs")
 
-    time.sleep(2)
+    time.sleep(2)  # let both workers pick up a job
     print("KILLING worker A mid-job")
     kill_hard(worker_a)
 
+    # Wait for everything to finish (or give up after 2 minutes).
     deadline = time.time() + 120
     while time.time() < deadline:
         stats = requests.get(API + "/stats").json()
@@ -82,6 +89,7 @@ def main():
     else:
         print("FAIL")
         sys.exit(1)
+
 
 if __name__ == "__main__":
     main()

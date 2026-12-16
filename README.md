@@ -1,8 +1,10 @@
 # Job Scheduler
 
+![CI](https://github.com/AaryanS11010/job-scheduler/actions/workflows/ci.yml/badge.svg)
+
 A small job scheduler that survives worker crashes. You submit a command through a REST API, it is stored in PostgreSQL, and workers claim and run jobs. If a worker dies mid-job, another worker picks the job up and runs it again.
 
-**Stack:** Python, FastAPI, PostgreSQL
+**Stack:** Python, FastAPI, PostgreSQL, Docker, GitHub Actions
 
 ## Run it
 
@@ -23,6 +25,24 @@ python worker.py     # a worker (start as many as you like)
 
 If your Postgres needs a user and password, set `DATABASE_URL="postgresql://USER:PASSWORD@localhost:5432/scheduler"` first.
 
+## Run it with Docker
+
+```bash
+cp .env.example .env     # then put long random letters/numbers in .env
+docker compose up -d --build --scale worker=2
+```
+
+Open http://localhost:8000 and enter your `API_KEY` to submit jobs. Only commands starting with `python jobs/` are accepted, for example `python jobs/sleep_job.py 5`.
+
+## Tests
+
+```bash
+pip install -r requirements-dev.txt
+pytest -q      # 13 tests; uses DATABASE_URL, so point it at a test database
+```
+
+The tests run on every push with GitHub Actions.
+
 ## Crash test
 
 `chaos_test.py` starts two workers, submits 10 jobs, and kills one worker in the middle of a job.
@@ -40,7 +60,14 @@ python -u chaos_test.py
 - **Zombie guard:** a slow worker whose job was reassigned can't overwrite the new result.
 - **At-least-once:** a job may run more than once, so jobs should be safe to repeat.
 
-## Not done yet
+## Security
 
-- No login: the API runs any command it receives, so run it only on your own machine.
-- No Docker, job priorities, metrics, or automated tests.
+- **API key:** submitting a job needs an `X-API-Key` header (set `API_KEY`).
+- **Command allowlist:** only commands starting with `python jobs/` are accepted (set `ALLOWED_COMMAND_PREFIXES`).
+- Both are off when the variables are empty, so local development works without them.
+
+## Known limitations
+
+- Plain HTTP, no HTTPS.
+- One server, and the database runs on the same machine.
+- Not done yet: job priorities and a login page.
