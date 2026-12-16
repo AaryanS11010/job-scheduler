@@ -86,6 +86,12 @@ To test it, I stopped every worker and submitted one job. The job's wait time cr
 | Metrics show `NoCredentialsError` | Is the IAM role attached? Is the metadata hop limit 2? | Attach `job-scheduler-ec2`, set hop limit to 2 |
 | Many jobs failing | The job's output on the page | Fix the job script, then resubmit |
 
+## What went wrong while building it
+
+- **Workers crashed on first start.** Only the API created the `jobs` table, and in Docker the workers sometimes started before it did, so they failed with `relation "jobs" does not exist`. Docker's restart policy recovered them, but I fixed the cause: every service now creates the table at startup, and a Postgres advisory lock makes them take turns so two containers never create it at the same time. I tested it with 6 processes starting at once, 10 times, with 0 errors.
+- **SSH said "Permission denied" on the new server.** The key file was correct, but the server had launched with Amazon Linux instead of Ubuntu, so the username was `ec2-user`, not `ubuntu`. I relaunched on Ubuntu, because the setup steps and Docker Compose install are written for it.
+- **Metrics failed with `NoCredentialsError`.** The relaunched server had no IAM role attached. I confirmed it by querying the instance metadata service, which returned 404 for the role. Attaching the role and setting the metadata hop limit to 2, so containers can reach the credentials, fixed it with no AWS keys on the server.
+
 ## Security
 
 - **API key:** submitting a job needs an `X-API-Key` header (set `API_KEY`).
