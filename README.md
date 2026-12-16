@@ -4,7 +4,7 @@
 
 A small job scheduler that survives worker crashes. You submit a command through a REST API, it is stored in PostgreSQL, and workers claim and run jobs. If a worker dies mid-job, another worker picks the job up and runs it again.
 
-**Stack:** Python, FastAPI, PostgreSQL, Docker, GitHub Actions
+**Stack:** Python, FastAPI, PostgreSQL, Docker, GitHub Actions, AWS (EC2, CloudWatch, IAM, SNS)
 
 ## Run it
 
@@ -60,6 +60,32 @@ python -u chaos_test.py
 - **Zombie guard:** a slow worker whose job was reassigned can't overwrite the new result.
 - **At-least-once:** a job may run more than once, so jobs should be safe to repeat.
 
+## Deployed on AWS
+
+Runs on one EC2 server (Ubuntu, t3.micro) with Docker Compose: the API, two workers, Postgres, and a metrics reporter.
+
+- **Network:** the security group only accepts SSH and port 8000 from my IP.
+- **No AWS keys on the server:** the instance uses an IAM role that can only send metrics to the `JobScheduler` CloudWatch namespace.
+- **Metrics:** `report_metrics.py` sends queued, running, and failed job counts, plus the age of the oldest waiting job, to CloudWatch every minute.
+
+## Monitoring
+
+A CloudWatch alarm fires when the oldest queued job has waited more than 5 minutes for 3 minutes in a row, and emails me through SNS. This catches the quiet failure where jobs pile up because no worker is running. Missing data also counts as a problem, so the alarm fires if the server or reporter goes down.
+
+To test it, I stopped every worker and submitted one job. The job's wait time crossed 300 seconds and the alarm emailed me:
+
+<img src="docs/alarm-email.png" width="360" alt="CloudWatch alarm email">
+
+## Runbook
+
+| Symptom | Check | Fix |
+|---|---|---|
+| Alarm: oldest queued job over 5 minutes | `docker compose ps` | Restart workers: `docker compose --profile aws up -d --scale worker=2` |
+| Page won't load | Security group IP, then `docker compose logs api` | Update my IP in the security group, or restart the API |
+| `/health` returns 503 | `docker compose logs db` | `docker compose restart db` |
+| Metrics show `NoCredentialsError` | Is the IAM role attached? Is the metadata hop limit 2? | Attach `job-scheduler-ec2`, set hop limit to 2 |
+| Many jobs failing | The job's output on the page | Fix the job script, then resubmit |
+
 ## Security
 
 - **API key:** submitting a job needs an `X-API-Key` header (set `API_KEY`).
@@ -69,5 +95,6 @@ python -u chaos_test.py
 ## Known limitations
 
 - Plain HTTP, no HTTPS.
-- One server, and the database runs on the same machine.
+- One server, and the database runs on the same machine (no failover).
+- Deploys are manual: `git pull` and rebuild on the server.
 - Not done yet: job priorities and a login page.
