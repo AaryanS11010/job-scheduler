@@ -27,7 +27,11 @@ def init_db():
     with open(schema_path) as f:
         sql = f.read()
     with get_conn() as conn:
+        # The API and every worker call this at startup. The lock makes them
+        # take turns, so two containers never create the table at the same time.
+        conn.execute("SELECT pg_advisory_lock(42)")
         conn.execute(sql)
+        conn.execute("SELECT pg_advisory_unlock(42)")
 
 
 def claim_job(conn, worker_id):

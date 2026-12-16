@@ -54,6 +54,7 @@ def run_job(job):
 
 def main():
     print("worker", WORKER_ID, "started", flush=True)
+    db.init_db()  # create the jobs table if the API hasn't yet
     conn = db.get_conn()
 
     while True:
